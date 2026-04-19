@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TalentBridge · CDP</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0b;
+    --bg2: #111114;
+    --bg3: #18181c;
+    --surface: #1e1e24;
+    --surface2: #252530;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f2;
+    --muted: #8a8a9a;
+    --muted2: #5a5a6e;
+    --accent: #6c5ce7;
+    --accent2: #a29bfe;
+    --gold: #e8c96a;
+    --green: #00cba9;
+    --font: 'Bricolage Grotesque', sans-serif;
+    --body: 'DM Sans', sans-serif;
+  }
+
+  /* ── Gradient background ── */
+  .bg-gradient {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 75% 55% at 15% -5%,  rgba(108,92,231,0.22) 0%, transparent 60%),
+      radial-gradient(ellipse 55% 50% at 85%  8%,  rgba(162,155,254,0.12) 0%, transparent 55%),
+      radial-gradient(ellipse 65% 55% at 50% 105%, rgba(0,203,169,0.10)   0%, transparent 60%),
+      radial-gradient(ellipse 45% 40% at 92%  62%, rgba(232,201,106,0.07) 0%, transparent 50%),
+      #0a0a0b;
+  }
+  .bg-noise {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 0; pointer-events: none; opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  .site { position: relative; z-index: 1; color: var(--text); font-family: var(--font); min-height: 100vh; }
+
+  /* ── Scroll reveal ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.7s cubic-bezier(.4,0,.2,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-d1 { transition-delay: 0.10s; }
+  .reveal-d2 { transition-delay: 0.18s; }
+  .reveal-d3 { transition-delay: 0.26s; }
+  .reveal-d4 { transition-delay: 0.34s; }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: rgba(10,10,11,0.85);
+    backdrop-filter: blur(20px); z-index: 100;
+  }
+  .logo { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 32px; height: 32px; background: var(--accent);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: white;
+  }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 14px;
+    font-weight: 500; letter-spacing: 0.2px; cursor: pointer;
+    font-family: var(--body); transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    display: flex; gap: 12px; align-items: center;
+  }
+  .btn-ghost {
+    background: none; border: 1px solid var(--border2);
+    color: var(--text); padding: 9px 20px; border-radius: 100px;
+    font-size: 14px; font-weight: 500; cursor: pointer; font-family: var(--body);
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { background: var(--surface); }
+  .btn-primary {
+    background: var(--accent); border: none; color: white;
+    padding: 9px 20px; border-radius: 100px; font-size: 14px;
+    font-weight: 600; cursor: pointer; font-family: var(--body); transition: all 0.2s;
+  }
+  .btn-primary:hover { background: #7d6ff0; }
+
+  /* HERO */
+  .hero {
+    padding: 100px 48px 80px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 64px;
+    align-items: center; max-width: 1200px; margin: 0 auto;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(108,92,231,0.15); border: 1px solid rgba(108,92,231,0.3);
+    padding: 6px 14px; border-radius: 100px; font-size: 12px;
+    color: var(--accent2); font-family: var(--body); margin-bottom: 24px;
+    letter-spacing: 0.5px; text-transform: uppercase; font-weight: 500;
+  }
+  .badge-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  h1 {
+    font-size: 64px; font-weight: 800; line-height: 1.05;
+    letter-spacing: -2.5px; margin-bottom: 24px;
+  }
+  h1 span { color: var(--accent2); }
+  h1 .gold { color: var(--gold); }
+  .hero-sub {
+    font-family: var(--body); font-size: 17px; color: var(--muted);
+    line-height: 1.65; margin-bottom: 36px; font-weight: 300; max-width: 440px;
+  }
+  .hero-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .btn-large {
+    background: white; color: #0a0a0b; padding: 14px 28px; border-radius: 100px;
+    font-size: 15px; font-weight: 700; cursor: pointer; border: none; font-family: var(--body);
+    transition: all 0.2s;
+  }
+  .btn-large:hover { background: #e8e8f0; transform: translateY(-1px); }
+  .btn-outline-large {
+    background: none; color: var(--text); padding: 14px 28px; border-radius: 100px;
+    font-size: 15px; font-weight: 500; cursor: pointer; border: 1px solid var(--border2);
+    font-family: var(--body); transition: all 0.2s;
+  }
+  .btn-outline-large:hover { background: var(--surface); }
+
+  /* HERO VISUAL */
+  .hero-visual {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 24px; padding: 28px; position: relative; overflow: hidden;
+  }
+  .hero-visual::before {
+    content: ''; position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(108,92,231,0.2) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .card-stack { display: flex; flex-direction: column; gap: 12px; }
+  .mini-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+  }
+  .mini-card-icon {
+    width: 36px; height: 36px; border-radius: 10px; display: flex;
+    align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
+  }
+  .ic-purple { background: rgba(108,92,231,0.2); }
+  .ic-gold { background: rgba(232,201,106,0.2); }
+  .ic-green { background: rgba(0,203,169,0.2); }
+  .mini-card-info { flex: 1; }
+  .mini-card-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .mini-card-sub { font-size: 11px; color: var(--muted); font-family: var(--body); }
+  .mini-card-val { font-size: 12px; font-weight: 700; font-family: var(--body); }
+  .val-green { color: var(--green); }
+  .val-accent { color: var(--accent2); }
+  .val-gold { color: var(--gold); }
+
+  .match-bar { margin-top: 6px; }
+  .bar-bg { background: var(--surface2); height: 4px; border-radius: 2px; margin-top: 4px; }
+  .bar-fill { height: 4px; border-radius: 2px; background: var(--green); }
+
+  /* STATS */
+  .stats-strip {
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 40px 48px; display: flex; gap: 0; max-width: 1200px; margin: 0 auto;
+  }
+  .stat { flex: 1; padding: 0 40px; border-right: 1px solid var(--border); text-align: center; }
+  .stat:first-child { padding-left: 0; }
+  .stat:last-child { border-right: none; }
+  .stat-num { font-size: 40px; font-weight: 800; letter-spacing: -1.5px; margin-bottom: 4px; }
+  .stat-label { font-size: 13px; color: var(--muted); font-family: var(--body); font-weight: 400; }
+
+  /* SECTION HEADER */
+  .section-header { text-align: center; padding: 80px 48px 0; max-width: 700px; margin: 0 auto; }
+  .section-tag {
+    display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--accent2); margin-bottom: 16px; font-family: var(--body);
+  }
+  .section-header h2 {
+    font-size: 44px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 14px;
+  }
+  .section-header p { font-size: 16px; color: var(--muted); line-height: 1.65; font-family: var(--body); font-weight: 300; }
+
+  /* USER TYPES */
+  .personas { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; padding: 48px; max-width: 1200px; margin: 0 auto; }
+  .persona-card {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 20px;
+    padding: 32px; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+  }
+  .persona-card:hover { border-color: var(--border2); background: var(--surface); transform: translateY(-3px); }
+  .persona-card.active { border-color: var(--accent); }
+  .persona-icon {
+    width: 48px; height: 48px; border-radius: 14px; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .persona-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.5px; }
+  .persona-card p { font-size: 14px; color: var(--muted); line-height: 1.6; font-family: var(--body); font-weight: 300; }
+  .persona-features { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .feat-item {
+    font-size: 12px; font-family: var(--body); color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .feat-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .dot-purple { background: var(--accent2); }
+  .dot-gold { background: var(--gold); }
+  .dot-green { background: var(--green); }
+
+  /* FLOW SECTION */
+  .flow-section { padding: 80px 48px; max-width: 1200px; margin: 0 auto; }
+  .flow-tabs { display: flex; gap: 4px; background: var(--bg3); border-radius: 12px; padding: 4px; border: 1px solid var(--border); width: fit-content; margin: 40px auto; }
+  .flow-tab {
+    padding: 9px 20px; border-radius: 9px; font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none; background: none; color: var(--muted);
+    font-family: var(--body); transition: all 0.2s;
+  }
+  .flow-tab.active { background: var(--accent); color: white; }
+
+  .flow-steps { display: none; gap: 12px; flex-direction: column; }
+  .flow-steps.visible { display: flex; }
+  .flow-step {
+    display: flex; gap: 20px; align-items: flex-start;
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px;
+  }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--surface);
+    display: flex; align-items: center; justify-content: center; font-size: 13px;
+    font-weight: 700; color: var(--accent2); flex-shrink: 0; margin-top: 2px;
+  }
+  .step-body h4 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .step-body p { font-size: 13px; color: var(--muted); font-family: var(--body); line-height: 1.6; }
+  .step-badge {
+    margin-left: auto; font-size: 11px; padding: 4px 10px; border-radius: 100px;
+    font-family: var(--body); font-weight: 500; white-space: nowrap; flex-shrink: 0; margin-top: 2px;
+  }
+  .badge-ai { background: rgba(108,92,231,0.2); color: var(--accent2); border: 1px solid rgba(108,92,231,0.25); }
+  .badge-auto { background: rgba(0,203,169,0.15); color: var(--green); border: 1px solid rgba(0,203,169,0.2); }
+  .badge-human { background: rgba(232,201,106,0.15); color: var(--gold); border: 1px solid rgba(232,201,106,0.2); }
+
+  /* CTA */
+  .cta-section {
+    margin: 0 48px 80px; border-radius: 24px; padding: 72px 60px;
+    background: var(--surface); border: 1px solid var(--border);
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .cta-section::before {
+    content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--green), transparent);
+  }
+  .cta-section h2 { font-size: 48px; font-weight: 800; letter-spacing: -2px; margin-bottom: 16px; }
+  .cta-section p { font-size: 16px; color: var(--muted); font-family: var(--body); max-width: 500px; margin: 0 auto 36px; line-height: 1.6; }
+  .cta-btns { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border); padding: 40px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-left { display: flex; align-items: center; gap: 14px; }
+  .footer-copy { font-size: 13px; color: var(--muted2); font-family: var(--body); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { font-size: 13px; color: var(--muted); text-decoration: none; font-family: var(--body); }
+  .footer-links a:hover { color: var(--text); }
+
+  .divider { height: 1px; background: var(--border); margin: 0 48px; }
+
+  /* ───── MOBILE ───── */
+  @media (max-width: 900px) {
+    nav { padding: 14px 20px; flex-wrap: wrap; gap: 10px; }
+    .nav-links { display: none; }
+    .nav-cta { margin-left: auto; }
+    .hero { grid-template-columns: 1fr; gap: 36px; padding: 56px 20px 40px; }
+    h1 { font-size: 44px; letter-spacing: -1.8px; }
+    .hero-sub { font-size: 15px; }
+    .hero-visual { padding: 20px; border-radius: 18px; }
+    .stats-strip { flex-wrap: wrap; padding: 24px 20px; gap: 16px; }
+    .stat { flex: 1 1 40%; padding: 0 10px; border-right: none; }
+    .stat-num { font-size: 30px; }
+    .section-header { padding: 56px 20px 0; }
+    .section-header h2 { font-size: 30px; letter-spacing: -1px; }
+    .personas { grid-template-columns: 1fr; padding: 32px 20px; gap: 14px; }
+    .persona-card { padding: 24px; border-radius: 16px; }
+    .flow-section { padding: 56px 20px; }
+    .flow-tabs { margin: 28px auto; flex-wrap: wrap; }
+    .flow-tab { padding: 9px 14px; font-size: 12px; }
+    .flow-step { padding: 18px; border-radius: 14px; flex-wrap: wrap; }
+    .step-badge { margin-left: 0; order: 3; }
+    .cta-section { margin: 0 20px 56px; padding: 48px 24px; border-radius: 18px; }
+    .cta-section h2 { font-size: 32px; letter-spacing: -1px; }
+    .cta-btns { flex-direction: column; align-items: stretch; }
+    .cta-btns button { width: 100%; }
+    footer { padding: 28px 20px; flex-direction: column; gap: 16px; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+    .divider { margin: 0 20px; }
+  }
+  @media (max-width: 500px) {
+    h1 { font-size: 36px; }
+    .section-header h2 { font-size: 26px; }
+    .stat { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-gradient"></div>
+<div class="bg-noise"></div>
+<div class="site">
+
+  <nav>
+    <div class="logo">
+      <div class="logo-mark">T</div>
+      TalentBridge
+    </div>
+    <div class="nav-links">
+      <a href="quiz.html">Applicants</a>
+      <a href="hr-dashboard.html">HR Managers</a>
+      <a href="employee-portal.html">Employees</a>
+      <a href="#how-it-works">How it works</a>
+    </div>
+    <div class="nav-cta">
+      <button class="btn-ghost">Sign in</button>
+      <button class="btn-primary" onclick="location.href='quiz.html'">Get started</button>
+    </div>
+  </nav>
+
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="hero">
+      <div class="hero-left">
+        <div class="hero-badge reveal"><span class="badge-dot"></span> Powered by AI · Built for Italy's future</div>
+        <h1 class="reveal reveal-d1">Where <span>talent</span> meets <span class="gold">purpose</span></h1>
+        <p class="hero-sub reveal reveal-d2">The intelligent hiring platform connecting Italy's brightest graduates with CDP — through AI quizzes, smart matching, and a seamless end-to-end process.</p>
+        <div class="hero-actions reveal reveal-d3">
+          <button class="btn-large" onclick="location.href='quiz.html'">Discover your role</button>
+          <button class="btn-outline-large" onclick="location.href='hr-dashboard.html'">I'm in HR →</button>
+        </div>
+      </div>
+      <div class="hero-visual reveal reveal-d2">
+        <div style="font-size:11px;color:var(--muted);font-family:var(--body);margin-bottom:14px;letter-spacing:0.5px;text-transform:uppercase;">Live matching</div>
+        <div class="card-stack">
+          <div class="mini-card">
+            <div class="mini-card-icon ic-purple">🧠</div>
+            <div class="mini-card-info">
+              <div class="mini-card-title">AI Quiz complete</div>
+              <div class="mini-card-sub">Finance & Strategy · PhD Economics</div>
+              <div class="match-bar"><div class="bar-bg"><div class="bar-fill" style="width:87%"></div></div></div>
+            </div>
+            <div class="mini-card-val val-green">87% match</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-icon ic-gold">📋</div>
+            <div class="mini-card-info">
+              <div class="mini-card-title">CV submitted</div>
+              <div class="mini-card-sub">Infrastructure · MSc Civil Engineering</div>
+              <div class="match-bar"><div class="bar-bg"><div class="bar-fill" style="width:73%;background:var(--gold)"></div></div></div>
+            </div>
+            <div class="mini-card-val val-gold">73% match</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-icon ic-green">📅</div>
+            <div class="mini-card-info">
+              <div class="mini-card-title">Interview scheduled</div>
+              <div class="mini-card-sub">HR confirmed · Tuesday 14:30</div>
+            </div>
+            <div class="mini-card-val val-accent">Confirmed</div>
+          </div>
+          <div class="mini-card" style="border-color:rgba(0,203,169,0.3);">
+            <div class="mini-card-icon" style="background:rgba(0,203,169,0.15);">✅</div>
+            <div class="mini-card-info">
+              <div class="mini-card-title">New hire onboarded</div>
+              <div class="mini-card-sub">Matched with mentor · Marco R.</div>
+            </div>
+            <div class="mini-card-val val-green">Active</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="stats-strip">
+    <div class="stat reveal">
+      <div class="stat-num" style="color:var(--accent2)">500+</div>
+      <div class="stat-label">Graduate profiles matched</div>
+    </div>
+    <div class="stat reveal reveal-d1">
+      <div class="stat-num" style="color:var(--green)">3×</div>
+      <div class="stat-label">Faster hiring process</div>
+    </div>
+    <div class="stat reveal reveal-d2">
+      <div class="stat-num" style="color:var(--gold)">92%</div>
+      <div class="stat-label">Candidate satisfaction</div>
+    </div>
+    <div class="stat reveal reveal-d3">
+      <div class="stat-num">0</div>
+      <div class="stat-label">Unnecessary paper forms</div>
+    </div>
+  </div>
+
+  <div class="section-header" style="max-width:700px;margin:0 auto;padding:80px 48px 0;">
+    <div class="section-tag reveal">Three journeys, one platform</div>
+    <h2 class="reveal reveal-d1" style="font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:14px;">Built for everyone at CDP</h2>
+    <p class="reveal reveal-d2" style="font-size:16px;color:var(--muted);line-height:1.65;font-family:var(--body);font-weight:300;">Whether you're a fresh graduate, a hiring manager, or a seasoned employee — TalentBridge adapts to your role and amplifies your impact.</p>
+  </div>
+
+  <div class="personas">
+    <div class="persona-card active reveal">
+      <div class="persona-icon ic-purple">🎓</div>
+      <h3>Graduates</h3>
+      <p>Master's and PhD holders discover their ideal CDP role through an intelligent AI quiz — no guesswork, no cold applications.</p>
+      <div class="persona-features">
+        <div class="feat-item"><div class="feat-dot dot-purple"></div>AI-powered self-assessment quiz</div>
+        <div class="feat-item"><div class="feat-dot dot-purple"></div>Smart role matching engine</div>
+        <div class="feat-item"><div class="feat-dot dot-purple"></div>CV stored even without open positions</div>
+        <div class="feat-item"><div class="feat-dot dot-purple"></div>Automated thank-you & follow-up</div>
+      </div>
+    </div>
+    <div class="persona-card reveal reveal-d1">
+      <div class="persona-icon ic-gold">👔</div>
+      <h3>HR Managers</h3>
+      <p>Your AI co-pilot handles candidate discovery, outreach, scheduling, and follow-ups — letting you focus on the human connection.</p>
+      <div class="persona-features">
+        <div class="feat-item"><div class="feat-dot dot-gold"></div>AI candidate shortlisting from database</div>
+        <div class="feat-item"><div class="feat-dot dot-gold"></div>One-click interview scheduling</div>
+        <div class="feat-item"><div class="feat-dot dot-gold"></div>Automated confirmation emails</div>
+        <div class="feat-item"><div class="feat-dot dot-gold"></div>Structured feedback collection</div>
+      </div>
+    </div>
+    <div class="persona-card reveal reveal-d2">
+      <div class="persona-icon ic-green">🌱</div>
+      <h3>Current Employees</h3>
+      <p>Transfer your expertise, track your growth, and shape the next generation of CDP leaders through structured knowledge-sharing.</p>
+      <div class="persona-features">
+        <div class="feat-item"><div class="feat-dot dot-green"></div>Monthly AI process knowledge quiz</div>
+        <div class="feat-item"><div class="feat-dot dot-green"></div>AI matches you with new hires to mentor</div>
+        <div class="feat-item"><div class="feat-dot dot-green"></div>Share project pains & gains</div>
+        <div class="feat-item"><div class="feat-dot dot-green"></div>Contribute to institutional knowledge base</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section" id="how-it-works">
+    <div class="section-tag reveal" style="display:block;text-align:center;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent2);font-family:var(--body);">The process</div>
+    <h2 class="reveal reveal-d1" style="font-size:40px;font-weight:800;letter-spacing:-1.5px;text-align:center;margin-top:12px;">How it works</h2>
+    <div class="flow-tabs reveal reveal-d2">
+      <button class="flow-tab active" onclick="switchTab('applicant',this)">Graduate journey</button>
+      <button class="flow-tab" onclick="switchTab('hr',this)">HR workflow</button>
+      <button class="flow-tab" onclick="switchTab('employee',this)">Employee path</button>
+    </div>
+
+    <div class="flow-steps visible" id="steps-applicant">
+      <div class="flow-step reveal">
+        <div class="step-num">1</div>
+        <div class="step-body"><h4>Visit TalentBridge</h4><p>You've just finished your Master's or PhD and you're looking for the right role — but you're not sure which department fits you best.</p></div>
+        <div class="step-badge badge-human">Self-directed</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">2</div>
+        <div class="step-body"><h4>Take the AI quiz</h4><p>Our conversational AI assesses your skills, interests, and cognitive strengths. It generates a detailed profile and recommended roles — sent to your email.</p></div>
+        <div class="step-badge badge-ai">AI-powered</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">3</div>
+        <div class="step-body"><h4>Choose your path</h4><p>Review your results. Interested in applying? Submit your CV and profile to our database. No open roles yet? We'll keep you on file and reach out when the right position opens.</p></div>
+        <div class="step-badge badge-human">Your choice</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">4</div>
+        <div class="step-body"><h4>Receive confirmation</h4><p>A personalised thank-you email confirms your application. Your data is kept strictly confidential — and deleted immediately if you opt out.</p></div>
+        <div class="step-badge badge-auto">Automated</div>
+      </div>
+    </div>
+
+    <div class="flow-steps" id="steps-hr">
+      <div class="flow-step">
+        <div class="step-num">1</div>
+        <div class="step-body"><h4>Create a new position</h4><p>Describe the role in detail via a natural-language form. The richer your description, the smarter the AI matches.</p></div>
+        <div class="step-badge badge-human">HR-led</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">2</div>
+        <div class="step-body"><h4>AI surfaces top candidates</h4><p>The system scans the graduate database and ranks the best-fit profiles based on quiz results, CV, and your job description. You review and confirm.</p></div>
+        <div class="step-badge badge-ai">AI-powered</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">3</div>
+        <div class="step-body"><h4>Send outreach & schedule</h4><p>AI drafts the outreach email. You approve it. The system sends it, collects responses, and adds the confirmed slot to your calendar automatically.</p></div>
+        <div class="step-badge badge-auto">Automated</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">4</div>
+        <div class="step-body"><h4>First & second interview</h4><p>After the online interview, add your notes. The system prepares the second-round briefing for the offline interview. Post-hire, it triggers the onboarding flow.</p></div>
+        <div class="step-badge badge-human">HR-led</div>
+      </div>
+    </div>
+
+    <div class="flow-steps" id="steps-employee">
+      <div class="flow-step">
+        <div class="step-num">1</div>
+        <div class="step-body"><h4>Educate the knowledge base</h4><p>Each month, describe your projects, processes, and milestones in a structured AI chat. Your expertise becomes part of CDP's institutional knowledge.</p></div>
+        <div class="step-badge badge-ai">AI-assisted</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">2</div>
+        <div class="step-body"><h4>Take the monthly quiz</h4><p>Reinforce and validate your knowledge. Results contribute to your profile and identify areas for growth or knowledge-sharing opportunities.</p></div>
+        <div class="step-badge badge-ai">AI-powered</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">3</div>
+        <div class="step-body"><h4>Mentor a new hire</h4><p>When a new graduate joins your area, AI matches them to you based on complementary skills. Guide them through onboarding and build a lasting connection.</p></div>
+        <div class="step-badge badge-auto">AI-matched</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">4</div>
+        <div class="step-body"><h4>Share pains & gains</h4><p>Surface your process challenges and wins through structured check-ins. This data helps CDP improve workflows and recognise your contributions.</p></div>
+        <div class="step-badge badge-human">Continuous</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-section reveal">
+    <h2>Ready to begin?</h2>
+    <p>Join Italy's most forward-thinking talent platform. Whether you're applying, hiring, or teaching — your journey starts here.</p>
+    <div class="cta-btns">
+      <button class="btn-large" onclick="location.href='quiz.html'">Take the AI quiz</button>
+      <button class="btn-outline-large" style="color:var(--text);" onclick="location.href='hr-dashboard.html'">I'm an HR manager</button>
+      <button class="btn-outline-large" style="color:var(--text);" onclick="location.href='employee-portal.html'">I work at CDP</button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-left">
+      <div class="logo-mark">T</div>
+      <span class="footer-copy">© 2025 TalentBridge · CDP Italia</span>
+    </div>
+    <div class="footer-links">
+      <a>Privacy Policy</a>
+      <a>Terms of Use</a>
+      <a>GDPR</a>
+      <a>Contact</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.flow-steps').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.flow-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('steps-' + id).classList.add('visible');
+  btn.classList.add('active');
+}
+
+/* Scroll reveal */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* Nav blur intensity on scroll */
+const nav = document.querySelector('nav');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 60) {
+    nav.style.background = 'rgba(10,10,11,0.95)';
+    nav.style.borderBottomColor = 'rgba(255,255,255,0.10)';
+  } else {
+    nav.style.background = 'rgba(10,10,11,0.85)';
+    nav.style.borderBottomColor = 'rgba(255,255,255,0.08)';
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HR Dashboard · TalentBridge</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    /* Light palette */
+    --bg: #f6f6fb;
+    --bg2: #eef0f7;
+    --surface: #ffffff;
+    --surface2: #fafafd;
+    --border: #e8e8ef;
+    --border2: #d7d7e0;
+
+    --text: #14141a;
+    --text2: #37374a;
+    --muted: #6b6b7d;
+    --muted2: #9a9aad;
+
+    --accent: #6c5ce7;
+    --accent-soft: #f1effc;
+    --accent2: #a29bfe;
+
+    --gold: #d9a43e;
+    --gold-soft: #fbf5e5;
+    --green: #00a88e;
+    --green-soft: #e5f7f3;
+    --red: #e05757;
+    --red-soft: #fdebeb;
+
+    --font: 'Bricolage Grotesque', sans-serif;
+    --body: 'DM Sans', sans-serif;
+
+    --shadow-sm: 0 1px 2px rgba(20,20,30,0.04), 0 1px 3px rgba(20,20,30,0.04);
+    --shadow-md: 0 4px 10px rgba(20,20,30,0.06), 0 2px 6px rgba(20,20,30,0.04);
+    --shadow-lg: 0 14px 40px rgba(20,20,30,0.10), 0 4px 10px rgba(20,20,30,0.04);
+  }
+
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--font);
+    min-height: 100vh;
+  }
+
+  button { font-family: inherit; }
+
+  /* LAYOUT */
+  .app { display: grid; grid-template-columns: 252px 1fr; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface); border-right: 1px solid var(--border);
+    padding: 22px 16px; display: flex; flex-direction: column; gap: 4px;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px; margin-bottom: 22px; text-decoration: none; color: var(--text); }
+  .brand-mark {
+    width: 32px; height: 32px; background: var(--accent);
+    border-radius: 9px; color: white; font-weight: 800; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-name { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+
+  .nav-section { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted2); padding: 14px 12px 6px; font-family: var(--body); }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px; padding: 9px 12px;
+    border-radius: 10px; font-size: 14px; font-family: var(--body); font-weight: 500;
+    color: var(--text2); cursor: pointer; text-decoration: none; transition: all 0.15s;
+  }
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-icon { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+  .nav-count { margin-left: auto; background: var(--bg); padding: 2px 8px; border-radius: 100px; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .nav-item.active .nav-count { background: white; color: var(--accent); }
+
+  .user-card {
+    margin-top: auto; display: flex; gap: 10px; align-items: center;
+    padding: 10px; border-radius: 12px; background: var(--bg);
+  }
+  .avatar-mini {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: white;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; font-weight: 600; line-height: 1.2; }
+  .user-role { font-size: 11px; color: var(--muted); font-family: var(--body); }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 32px; border-bottom: 1px solid var(--border); background: var(--surface);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .page-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .search {
+    flex: 1; max-width: 440px; position: relative;
+  }
+  .search input {
+    width: 100%; border: 1px solid var(--border); background: var(--bg);
+    border-radius: 10px; padding: 9px 14px 9px 38px; font-family: var(--body); font-size: 14px;
+    color: var(--text); outline: none; transition: all 0.2s;
+  }
+  .search input:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
+
+  .topbar-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .icon-btn {
+    width: 38px; height: 38px; border: 1px solid var(--border); background: var(--surface);
+    border-radius: 10px; cursor: pointer; color: var(--muted); font-size: 16px;
+    display: flex; align-items: center; justify-content: center; position: relative; transition: all 0.15s;
+  }
+  .icon-btn:hover { background: var(--bg); color: var(--text); }
+  .dot-notif { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; background: var(--red); border-radius: 50%; border: 2px solid var(--surface); }
+
+  .btn-primary {
+    background: var(--accent); color: white; border: none; padding: 9px 16px;
+    border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+    font-family: var(--body); display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+  }
+  .btn-primary:hover { background: #5a4bd6; box-shadow: var(--shadow-md); }
+  .btn-secondary {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    padding: 9px 16px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer;
+    font-family: var(--body); display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+  }
+  .btn-secondary:hover { background: var(--bg); border-color: var(--border2); }
+
+  /* MAIN */
+  .main { padding: 24px 32px 60px; max-width: 1400px; width: 100%; }
+
+  /* STATS */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; display: flex; flex-direction: column; gap: 6px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-label { font-size: 12px; color: var(--muted); font-family: var(--body); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .stat-label-ic {
+    width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px;
+  }
+  .stat-value { font-size: 28px; font-weight: 800; letter-spacing: -0.8px; }
+  .stat-trend { font-size: 12px; font-family: var(--body); display: flex; align-items: center; gap: 4px; }
+  .trend-up { color: var(--green); }
+  .trend-down { color: var(--red); }
+
+  /* TWO COL */
+  .col-split { display: grid; grid-template-columns: 1fr 360px; gap: 20px; }
+
+  /* CARD */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  .card-head { padding: 18px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+  .card-title { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+  .card-sub { font-family: var(--body); font-size: 13px; color: var(--muted); }
+  .card-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .card-body { padding: 18px 20px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; background: var(--bg); padding: 3px; border-radius: 10px; border: 1px solid var(--border); }
+  .tab {
+    padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; font-family: var(--body);
+    cursor: pointer; color: var(--muted); border: none; background: transparent; transition: all 0.15s;
+  }
+  .tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+  /* POSITIONS STRIP */
+  .pos-chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 14px 20px 0; }
+  .pos-chip {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+    border-radius: 100px; background: var(--bg); border: 1px solid var(--border);
+    font-family: var(--body); font-size: 13px; color: var(--text2); cursor: pointer; transition: all 0.15s;
+  }
+  .pos-chip:hover { background: var(--surface); border-color: var(--border2); }
+  .pos-chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+  .pos-chip-count { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 100px; background: rgba(0,0,0,0.06); color: inherit; }
+  .pos-chip.active .pos-chip-count { background: rgba(255,255,255,0.25); }
+
+  /* CANDIDATE TABLE */
+  table.candidates { width: 100%; border-collapse: collapse; }
+  table.candidates th {
+    text-align: left; padding: 12px 14px; font-family: var(--body); font-size: 12px;
+    color: var(--muted); font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase;
+    border-bottom: 1px solid var(--border); background: var(--surface2);
+  }
+  table.candidates td {
+    padding: 14px 14px; border-bottom: 1px solid var(--border); font-family: var(--body); font-size: 14px; vertical-align: middle;
+  }
+  table.candidates tr:last-child td { border-bottom: none; }
+  table.candidates tbody tr { transition: background 0.15s; cursor: pointer; }
+  table.candidates tbody tr:hover { background: var(--surface2); }
+
+  .cand-cell { display: flex; align-items: center; gap: 12px; }
+  .cand-avatar {
+    width: 36px; height: 36px; border-radius: 50%; color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; flex-shrink: 0; font-family: var(--font);
+  }
+  .cand-name { font-weight: 600; color: var(--text); }
+  .cand-meta { font-size: 12px; color: var(--muted); }
+
+  /* Score pill + multi-role scores */
+  .score-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 100px;
+    font-size: 12px; font-weight: 700;
+  }
+  .score-strong { background: var(--green-soft); color: var(--green); }
+  .score-good { background: var(--accent-soft); color: var(--accent); }
+  .score-med { background: var(--gold-soft); color: var(--gold); }
+  .score-low { background: #f1f1f6; color: var(--muted); }
+
+  .multi-scores { display: flex; flex-direction: column; gap: 4px; min-width: 190px; }
+  .mini-score { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .mini-score-name { color: var(--muted); width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-score-bar { flex: 1; height: 4px; background: var(--bg2); border-radius: 100px; overflow: hidden; }
+  .mini-score-fill { height: 100%; border-radius: 100px; }
+  .bar-strong { background: var(--green); }
+  .bar-good { background: var(--accent); }
+  .bar-med { background: var(--gold); }
+  .bar-low { background: var(--muted2); }
+  .mini-score-pct { font-weight: 700; width: 30px; text-align: right; color: var(--text2); }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 100px;
+    font-size: 12px; font-weight: 500; font-family: var(--body);
+  }
+  .status-new { background: var(--accent-soft); color: var(--accent); }
+  .status-screen { background: var(--gold-soft); color: var(--gold); }
+  .status-interview { background: var(--green-soft); color: var(--green); }
+  .status-offer { background: #efe8fd; color: #6c3ce7; }
+
+  .row-action {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 5px 11px;
+    border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: var(--body); transition: all 0.15s;
+  }
+  .row-action:hover { background: var(--bg); border-color: var(--border2); }
+  .row-action.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .row-action.primary:hover { background: #5a4bd6; }
+
+  /* AI CO-PILOT PANEL */
+  .copilot { display: flex; flex-direction: column; gap: 14px; }
+  .copilot-head { display: flex; align-items: center; gap: 10px; }
+  .copilot-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 100px;
+    background: var(--accent-soft); color: var(--accent); font-family: var(--body); font-size: 11px;
+    letter-spacing: 0.5px; text-transform: uppercase; font-weight: 600;
+  }
+  .copilot-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+  .ai-msg {
+    background: var(--accent-soft); border: 1px solid #e3dffb; border-radius: 14px;
+    padding: 14px 16px; font-family: var(--body); font-size: 13.5px; line-height: 1.55;
+    color: var(--text); border-left: 3px solid var(--accent);
+  }
+  .ai-msg strong { color: var(--accent); }
+  .ai-suggestions { display: flex; flex-direction: column; gap: 8px; }
+  .ai-suggest {
+    padding: 11px 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+    font-family: var(--body); font-size: 13px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .ai-suggest:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .ai-suggest-ic { color: var(--accent); font-weight: 700; flex-shrink: 0; }
+  .ai-input-row { display: flex; gap: 8px; }
+  .ai-input {
+    flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px;
+    font-family: var(--body); font-size: 13px; outline: none; transition: all 0.15s; background: var(--bg);
+  }
+  .ai-input:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .ai-send {
+    width: 38px; height: 38px; border-radius: 10px; background: var(--accent); color: white; border: none;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px;
+  }
+  .ai-send:hover { background: #5a4bd6; }
+
+  /* UPCOMING INTERVIEWS */
+  .interview-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .interview-item:last-child { border-bottom: none; }
+  .interview-date {
+    width: 46px; flex-shrink: 0; text-align: center; background: var(--bg);
+    border-radius: 10px; padding: 6px 0;
+  }
+  .interview-day { font-size: 16px; font-weight: 800; line-height: 1; }
+  .interview-mon { font-size: 10px; color: var(--muted); font-family: var(--body); letter-spacing: 0.5px; text-transform: uppercase; font-weight: 600; margin-top: 2px; }
+  .interview-info { flex: 1; min-width: 0; }
+  .interview-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .interview-meta { font-size: 12px; color: var(--muted); font-family: var(--body); }
+
+  /* MODAL */
+  .modal-back {
+    position: fixed; inset: 0; background: rgba(20,20,30,0.5); backdrop-filter: blur(6px);
+    z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-back.show { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: 20px; padding: 28px; max-width: 560px; width: 100%;
+    box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto;
+  }
+  .modal-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .modal-head h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .modal-close { margin-left: auto; background: var(--bg); border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; color: var(--muted); font-size: 16px; }
+  .modal-close:hover { background: var(--border); color: var(--text); }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); font-family: var(--body); letter-spacing: 0.2px; }
+  .field input, .field textarea, .field select {
+    padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px;
+    font-family: var(--body); font-size: 14px; color: var(--text); outline: none; transition: all 0.15s; background: var(--surface);
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .field textarea { resize: vertical; min-height: 90px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+
+  .ai-hint {
+    background: var(--accent-soft); border: 1px dashed #bfb6f5; border-radius: 12px;
+    padding: 12px 14px; font-family: var(--body); font-size: 13px; color: var(--text2); margin: 0 0 16px; line-height: 1.5;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .ai-hint-ic { color: var(--accent); font-size: 16px; flex-shrink: 0; }
+
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+  /* CANDIDATE DETAIL DRAWER */
+  .drawer-back {
+    position: fixed; inset: 0; background: rgba(20,20,30,0.4); backdrop-filter: blur(4px);
+    z-index: 300; display: none;
+  }
+  .drawer-back.show { display: block; }
+  .drawer {
+    position: fixed; right: 0; top: 0; bottom: 0; width: 520px; max-width: 100%;
+    background: var(--surface); z-index: 310; transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(.4,0,.2,1); overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+  .drawer.show { transform: translateX(0); }
+  .drawer-head {
+    padding: 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 14px;
+    position: sticky; top: 0; background: var(--surface); z-index: 2;
+  }
+  .drawer-close {
+    background: var(--bg); border: none; width: 34px; height: 34px; border-radius: 9px;
+    cursor: pointer; color: var(--muted); font-size: 16px; margin-left: auto;
+  }
+  .drawer-body { padding: 22px; display: flex; flex-direction: column; gap: 20px; }
+
+  .detail-section h4 { font-size: 12px; font-weight: 600; color: var(--muted); font-family: var(--body); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px; }
+  .kv-grid { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-family: var(--body); font-size: 13.5px; }
+  .kv-grid .k { color: var(--muted); }
+  .kv-grid .v { color: var(--text); font-weight: 500; }
+
+  .score-big {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white; padding: 18px 20px; border-radius: 14px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .score-big-num { font-size: 36px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .score-big-label { font-family: var(--body); font-size: 13px; opacity: 0.9; }
+  .score-big-sub { font-family: var(--body); font-size: 12px; opacity: 0.8; }
+
+  .role-breakdown { display: flex; flex-direction: column; gap: 10px; }
+  .role-break-row { display: flex; align-items: center; gap: 12px; font-family: var(--body); font-size: 13.5px; }
+  .role-break-name { flex: 1; }
+  .role-break-track { width: 140px; height: 6px; background: var(--bg2); border-radius: 100px; overflow: hidden; }
+  .role-break-fill { height: 100%; border-radius: 100px; }
+  .role-break-pct { width: 38px; text-align: right; font-weight: 700; }
+
+  .insight {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; font-family: var(--body); font-size: 13px; line-height: 1.55; color: var(--text2);
+    border-left: 3px solid var(--accent);
+  }
+
+  .drawer-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: fixed; top: 0; bottom: 0; left: 0; width: 240px; transform: translateX(-100%); transition: transform 0.2s; z-index: 300; }
+    .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+    .topbar { padding: 14px 18px; }
+    .main { padding: 18px 16px 60px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .col-split { grid-template-columns: 1fr; }
+    .menu-btn { display: inline-flex !important; }
+    .search { max-width: none; }
+    table.candidates th:nth-child(3), table.candidates td:nth-child(3) { display: none; }
+    table.candidates th:nth-child(4), table.candidates td:nth-child(4) { display: none; }
+    .drawer { width: 100%; }
+    .field-row { grid-template-columns: 1fr; }
+  }
+  .menu-btn { display: none; border: 1px solid var(--border); background: var(--surface); width: 38px; height: 38px; border-radius: 10px; cursor: pointer; font-size: 16px; color: var(--text); align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="brand">
+      <div class="brand-mark">T</div>
+      <div class="brand-name">TalentBridge</div>
+    </a>
+    <div class="nav-section">Workspace</div>
+    <a class="nav-item active"><span class="nav-icon">🏠</span>Overview</a>
+    <a class="nav-item"><span class="nav-icon">💼</span>Positions<span class="nav-count">7</span></a>
+    <a class="nav-item"><span class="nav-icon">👥</span>Candidates<span class="nav-count">142</span></a>
+    <a class="nav-item"><span class="nav-icon">📅</span>Interviews<span class="nav-count">5</span></a>
+    <a class="nav-item"><span class="nav-icon">📨</span>Outreach</a>
+    <div class="nav-section">AI tools</div>
+    <a class="nav-item"><span class="nav-icon">✨</span>Co-pilot</a>
+    <a class="nav-item"><span class="nav-icon">🎯</span>Role matching</a>
+    <div class="nav-section">Account</div>
+    <a class="nav-item"><span class="nav-icon">⚙️</span>Settings</a>
+
+    <div class="user-card">
+      <div class="avatar-mini">SM</div>
+      <div>
+        <div class="user-name">Silvia Marchetti</div>
+        <div class="user-role">HR Lead · CDP</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div>
+    <div class="topbar">
+      <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div class="page-title">Overview</div>
+      <div class="search">
+        <span class="search-icon">🔍</span>
+        <input placeholder="Search candidates, roles, emails…" />
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" title="Notifications">🔔<span class="dot-notif"></span></button>
+        <button class="btn-primary" onclick="openModal()"><span>＋</span> New position</button>
+      </div>
+    </div>
+
+    <div class="main">
+
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label"><span class="stat-label-ic" style="background:var(--accent-soft);color:var(--accent);">💼</span> Open positions</div>
+          <div class="stat-value">7</div>
+          <div class="stat-trend trend-up">↑ 2 added this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><span class="stat-label-ic" style="background:var(--green-soft);color:var(--green);">👥</span> New applicants</div>
+          <div class="stat-value">34</div>
+          <div class="stat-trend trend-up">↑ 18% vs. last week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><span class="stat-label-ic" style="background:var(--gold-soft);color:var(--gold);">⏱</span> Avg. time to hire</div>
+          <div class="stat-value">14d</div>
+          <div class="stat-trend trend-down">↓ 6d vs. last quarter</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><span class="stat-label-ic" style="background:#efe8fd;color:#6c3ce7;">✨</span> AI shortlists ready</div>
+          <div class="stat-value">5</div>
+          <div class="stat-trend" style="color:var(--muted);">Waiting on your review</div>
+        </div>
+      </div>
+
+      <!-- Split: Candidates + Copilot -->
+      <div class="col-split">
+
+        <!-- Candidate shortlist -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">AI-ranked candidate shortlist</div>
+              <div class="card-sub">Match scores reflect skill, interest & cultural fit — learned from current employees.</div>
+            </div>
+            <div class="card-actions">
+              <div class="tabs" id="candidateTabs">
+                <button class="tab active" data-filter="all">All</button>
+                <button class="tab" data-filter="new">New</button>
+                <button class="tab" data-filter="screen">Screening</button>
+                <button class="tab" data-filter="interview">Interview</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pos-chips" id="posChips">
+            <!-- position chips injected -->
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="candidates" id="candidatesTable">
+              <thead>
+                <tr>
+                  <th>Candidate</th>
+                  <th>Top match</th>
+                  <th>Role breakdown</th>
+                  <th>Qualification</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="candidatesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right rail -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">AI Co-pilot</div>
+                <div class="card-sub">Your hiring assistant</div>
+              </div>
+              <div class="copilot-badge" style="margin-left:auto;"><span class="copilot-dot"></span> Active</div>
+            </div>
+            <div class="card-body copilot">
+              <div class="ai-msg">
+                <strong>3 new top matches</strong> surfaced overnight for <strong>Analyst · Finance & Strategy</strong>. The top profile is a 91% fit — higher than any hire last quarter.
+              </div>
+              <div class="ai-suggestions">
+                <div class="ai-suggest" onclick="aiTrigger('draft_outreach')"><span class="ai-suggest-ic">→</span>Draft outreach email for Giulia Rossi</div>
+                <div class="ai-suggest" onclick="aiTrigger('schedule_interview')"><span class="ai-suggest-ic">→</span>Schedule Tue 14:30 interview with Marco Conti</div>
+                <div class="ai-suggest" onclick="aiTrigger('write_followup')"><span class="ai-suggest-ic">→</span>Write a thank-you follow-up to today's interview</div>
+                <div class="ai-suggest" onclick="aiTrigger('summarise_pipeline')"><span class="ai-suggest-ic">→</span>Summarise the weekly pipeline for leadership</div>
+              </div>
+              <div class="ai-input-row">
+                <input class="ai-input" id="aiInput" placeholder="Ask your co-pilot…" />
+                <button class="ai-send" onclick="aiSubmit()">→</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Upcoming interviews</div>
+                <div class="card-sub">Next 7 days</div>
+              </div>
+              <button class="btn-secondary" style="margin-left:auto;padding:6px 10px;font-size:12px;">View all</button>
+            </div>
+            <div class="card-body" style="padding-top:8px;padding-bottom:8px;">
+              <div class="interview-item">
+                <div class="interview-date"><div class="interview-day">22</div><div class="interview-mon">APR</div></div>
+                <div class="interview-info">
+                  <div class="interview-name">Giulia Rossi · Analyst</div>
+                  <div class="interview-meta">14:30 · Online · Silvia & Paolo</div>
+                </div>
+                <span class="status-pill status-interview">Confirmed</span>
+              </div>
+              <div class="interview-item">
+                <div class="interview-date"><div class="interview-day">23</div><div class="interview-mon">APR</div></div>
+                <div class="interview-info">
+                  <div class="interview-name">Marco Conti · Infrastructure PM</div>
+                  <div class="interview-meta">10:00 · Online · Silvia & Elena</div>
+                </div>
+                <span class="status-pill status-interview">Confirmed</span>
+              </div>
+              <div class="interview-item">
+                <div class="interview-date"><div class="interview-day">24</div><div class="interview-mon">APR</div></div>
+                <div class="interview-info">
+                  <div class="interview-name">Sofia De Luca · Sustainability</div>
+                  <div class="interview-meta">16:00 · Offline · HQ Rome</div>
+                </div>
+                <span class="status-pill status-screen">Awaiting reply</span>
+              </div>
+              <div class="interview-item">
+                <div class="interview-date"><div class="interview-day">25</div><div class="interview-mon">APR</div></div>
+                <div class="interview-info">
+                  <div class="interview-name">Andrea Ferrari · Data Scientist</div>
+                  <div class="interview-meta">11:30 · Online · Silvia solo</div>
+                </div>
+                <span class="status-pill status-interview">Confirmed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW POSITION MODAL -->
+<div class="modal-back" id="modalBack">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="brand-mark">T</div>
+      <h3>Create new position</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+
+    <div class="ai-hint">
+      <span class="ai-hint-ic">✨</span>
+      <span>Describe the role naturally — skills, goals, seniority. The AI expands the description, generates the job post, and starts ranking candidates against your current employee knowledge base immediately.</span>
+    </div>
+
+    <div class="field">
+      <label>Position title</label>
+      <input placeholder="e.g. Analyst · Finance & Strategy" />
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Department</label>
+        <select>
+          <option>Finance</option>
+          <option>Infrastructure</option>
+          <option>Sustainability</option>
+          <option>Data &amp; Analytics</option>
+          <option>Corporate Development</option>
+          <option>Public Affairs</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Seniority</label>
+        <select>
+          <option>Graduate / Entry</option>
+          <option>Junior</option>
+          <option>Mid-level</option>
+          <option>Senior</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Location</label>
+        <input placeholder="Rome, IT" />
+      </div>
+      <div class="field">
+        <label>Required degree</label>
+        <input placeholder="Master's or PhD" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Describe the role</label>
+      <textarea placeholder="We're looking for a graduate who can bridge economic modelling with policy impact, working alongside our ESG and strategy teams..."></textarea>
+    </div>
+    <div class="field">
+      <label>Must-have skills (comma separated)</label>
+      <input placeholder="Financial modelling, Python, Italian fluency" />
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="publishPosition()">Publish & rank candidates</button>
+    </div>
+  </div>
+</div>
+
+<!-- CANDIDATE DRAWER -->
+<div class="drawer-back" id="drawerBack" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head" id="drawerHead"></div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<script>
+  // ───────── POSITIONS & CANDIDATES (mock seed, Italian / CDP-style) ─────────
+  const positions = [
+    { id: "finance",    name: "Analyst · Finance & Strategy",    count: 12, icon: "📊" },
+    { id: "infra",      name: "Infrastructure PM",               count: 8,  icon: "🏗️" },
+    { id: "sust",       name: "Sustainability & ESG Lead",       count: 6,  icon: "🌿" },
+    { id: "data",       name: "Data Scientist · Risk",           count: 9,  icon: "🧠" },
+    { id: "partner",    name: "Partnerships Associate",          count: 5,  icon: "🤝" },
+    { id: "policy",     name: "Policy Specialist",               count: 4,  icon: "⚖️" }
+  ];
+
+  // Each candidate carries scores against MULTIPLE positions.
+  // Their "top" is the best match. Status gets used by the filter tabs.
+  const candidates = [
+    { name: "Giulia Rossi",     avatar: "GR", color: "#6c5ce7",
+      degree: "PhD Economics · Bocconi 2025",
+      email: "giulia.rossi@email.com", linkedin: "linkedin.com/in/giuliarossi",
+      status: "interview",
+      scores: { finance: 91, infra: 42, sust: 68, data: 74, partner: 61, policy: 73 },
+      insight: "Top 5% quiz performance in quant reasoning. Her thesis on Italian SME financing directly overlaps with team's current ESG-linked loans initiative." },
+
+    { name: "Marco Conti",      avatar: "MC", color: "#00a88e",
+      degree: "MSc Civil Engineering · Politecnico Milano",
+      email: "marco.conti@email.com", linkedin: "linkedin.com/in/marcoconti",
+      status: "interview",
+      scores: { finance: 38, infra: 88, sust: 71, data: 44, partner: 56, policy: 49 },
+      insight: "Strong field-ops preference + 2 years tunnelling site experience. Closest employee match: Paolo B. (Infrastructure), who could mentor." },
+
+    { name: "Sofia De Luca",    avatar: "SD", color: "#d9a43e",
+      degree: "MSc Environmental Policy · LUISS",
+      email: "sofia.deluca@email.com", linkedin: "linkedin.com/in/sofiadeluca",
+      status: "screen",
+      scores: { finance: 51, infra: 48, sust: 86, data: 40, partner: 67, policy: 82 },
+      insight: "Rare dual strength: ESG regulation + stakeholder communication. Answered 'sustainability' as primary driver — authentic fit." },
+
+    { name: "Andrea Ferrari",   avatar: "AF", color: "#a29bfe",
+      degree: "PhD Statistics · Università di Padova",
+      email: "andrea.ferrari@email.com", linkedin: "linkedin.com/in/andreaferrari",
+      status: "new",
+      scores: { finance: 66, infra: 35, sust: 38, data: 92, partner: 41, policy: 47 },
+      insight: "Published work on Bayesian credit risk models. Higher fit than 3 of the 4 data scientists hired in 2024." },
+
+    { name: "Chiara Bianchi",   avatar: "CB", color: "#6c3ce7",
+      degree: "MSc Management · Bocconi",
+      email: "chiara.bianchi@email.com", linkedin: "linkedin.com/in/chiarabianchi",
+      status: "new",
+      scores: { finance: 79, infra: 46, sust: 59, data: 55, partner: 84, policy: 62 },
+      insight: "Strong leadership signal + client-facing preference. Best second-fit for Partnerships if Finance slot fills first." },
+
+    { name: "Luca Moretti",     avatar: "LM", color: "#00a88e",
+      degree: "MSc Data Science · Sapienza",
+      email: "luca.moretti@email.com", linkedin: "linkedin.com/in/lucamoretti",
+      status: "new",
+      scores: { finance: 60, infra: 33, sust: 45, data: 81, partner: 39, policy: 44 },
+      insight: "Kaggle competition winner 2024. Self-taught Italian tax-fraud detection side project — unusual rigor for a graduate profile." },
+
+    { name: "Francesca Romano", avatar: "FR", color: "#d9a43e",
+      degree: "PhD Law · Università di Bologna",
+      email: "francesca.romano@email.com", linkedin: "linkedin.com/in/francescaromano",
+      status: "screen",
+      scores: { finance: 44, infra: 42, sust: 71, data: 36, partner: 58, policy: 89 },
+      insight: "Published on EU state-aid compliance — exactly the edge case CDP's legal team flagged as a skills gap last month." },
+
+    { name: "Alessandro Greco", avatar: "AG", color: "#6c5ce7",
+      degree: "MSc Finance · Università Cattolica",
+      email: "alessandro.greco@email.com", linkedin: "linkedin.com/in/alessandrogreco",
+      status: "new",
+      scores: { finance: 77, infra: 44, sust: 52, data: 66, partner: 71, policy: 55 },
+      insight: "Broad profile — well-rounded but no standout specialty. Good Partnerships fallback; consider for finance only if top candidate passes." }
+  ];
+
+  // Status pill labels
+  const statusMap = {
+    new:       { label: "New",        cls: "status-new" },
+    screen:    { label: "Screening",  cls: "status-screen" },
+    interview: { label: "Interview",  cls: "status-interview" },
+    offer:     { label: "Offer",      cls: "status-offer" }
+  };
+
+  function tier(pct) {
+    if (pct >= 80) return "strong";
+    if (pct >= 65) return "good";
+    if (pct >= 50) return "med";
+    return "low";
+  }
+
+  // ─── Position chips
+  function renderPosChips(activeId = "all") {
+    const wrap = document.getElementById("posChips");
+    wrap.innerHTML = "";
+    const all = { id: "all", name: "All roles", count: candidates.length, icon: "✦" };
+    [all, ...positions].forEach(p => {
+      const chip = document.createElement("button");
+      chip.className = "pos-chip" + (p.id === activeId ? " active" : "");
+      chip.innerHTML = `<span>${p.icon}</span><span>${p.name}</span><span class="pos-chip-count">${p.count}</span>`;
+      chip.onclick = () => { state.position = p.id; renderPosChips(p.id); renderCandidates(); };
+      wrap.appendChild(chip);
+    });
+  }
+
+  const state = { position: "all", statusFilter: "all" };
+
+  // ─── Candidate table
+  function topRoleFor(cand) {
+    return Object.entries(cand.scores).sort((a, b) => b[1] - a[1])[0];
+  }
+  function renderCandidates() {
+    const tbody = document.getElementById("candidatesBody");
+    tbody.innerHTML = "";
+
+    let list = candidates.slice();
+    if (state.statusFilter !== "all") list = list.filter(c => c.status === state.statusFilter);
+    if (state.position !== "all") {
+      list.sort((a, b) => (b.scores[state.position] || 0) - (a.scores[state.position] || 0));
+    } else {
+      list.sort((a, b) => topRoleFor(b)[1] - topRoleFor(a)[1]);
+    }
+
+    list.forEach((c, i) => {
+      let topId, topPct;
+      if (state.position === "all") {
+        [topId, topPct] = topRoleFor(c);
+      } else {
+        topId = state.position; topPct = c.scores[state.position];
+      }
+      const topRole = positions.find(p => p.id === topId);
+      const topTier = tier(topPct);
+
+      // Show top 3 other roles in breakdown
+      const otherRoles = Object.entries(c.scores)
+        .filter(([k]) => k !== topId)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3);
+
+      const st = statusMap[c.status];
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>
+          <div class="cand-cell">
+            <div class="cand-avatar" style="background:${c.color};">${c.avatar}</div>
+            <div>
+              <div class="cand-name">${c.name}</div>
+              <div class="cand-meta">${c.email}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div><span class="score-pill score-${topTier}">${topPct}% · ${topRole.icon} ${topRole.name}</span></div>
+          </div>
+        </td>
+        <td>
+          <div class="multi-scores">
+            ${otherRoles.map(([id, pct]) => {
+              const role = positions.find(p => p.id === id);
+              const t = tier(pct);
+              return `
+                <div class="mini-score">
+                  <span class="mini-score-name">${role.name.replace(/^[^ ]+ · /, "")}</span>
+                  <div class="mini-score-bar"><div class="mini-score-fill bar-${t}" style="width:${pct}%"></div></div>
+                  <span class="mini-score-pct">${pct}</span>
+                </div>`;
+            }).join("")}
+          </div>
+        </td>
+        <td><span style="color:var(--text2);">${c.degree}</span></td>
+        <td><span class="status-pill ${st.cls}">${st.label}</span></td>
+        <td style="text-align:right;">
+          <button class="row-action primary">Review</button>
+        </td>
+      `;
+      tr.onclick = () => openDrawer(c);
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ─── Tabs
+  document.getElementById("candidateTabs").addEventListener("click", e => {
+    if (!e.target.matches("button")) return;
+    document.querySelectorAll("#candidateTabs .tab").forEach(t => t.classList.remove("active"));
+    e.target.classList.add("active");
+    state.statusFilter = e.target.dataset.filter;
+    renderCandidates();
+  });
+
+  // ─── Position modal
+  function openModal() { document.getElementById("modalBack").classList.add("show"); }
+  function closeModal() { document.getElementById("modalBack").classList.remove("show"); }
+  document.getElementById("modalBack").addEventListener("click", e => {
+    if (e.target.id === "modalBack") closeModal();
+  });
+  function publishPosition() {
+    closeModal();
+    flashCopilot("New position published. I'm ranking 142 candidates against it now — top matches in a few seconds.");
+  }
+
+  // ─── Co-pilot interactions
+  function aiTrigger(action) {
+    const map = {
+      draft_outreach: "Drafting an outreach email for Giulia Rossi referencing her ESG-linked thesis. Ready for your review in 3 seconds…",
+      schedule_interview: "Looking for Silvia & Paolo's mutual availability on Tuesday at 14:30… Found. Sending Marco the calendar hold.",
+      write_followup: "Writing a warm follow-up based on today's interview notes. Will reference the modelling question you liked.",
+      summarise_pipeline: "Summarising weekly pipeline: 34 new applicants, 5 interviews scheduled, 2 offers pending. Full brief drafting now."
+    };
+    flashCopilot(map[action] || "Working on it…");
+  }
+  function aiSubmit() {
+    const val = document.getElementById("aiInput").value.trim();
+    if (!val) return;
+    flashCopilot("Working on: \"" + val + "\" — results posted to the Co-pilot thread.");
+    document.getElementById("aiInput").value = "";
+  }
+  function flashCopilot(msg) {
+    const host = document.querySelector(".copilot");
+    const el = document.createElement("div");
+    el.className = "ai-msg";
+    el.innerHTML = msg;
+    host.insertBefore(el, host.children[1] || null);
+    setTimeout(() => el.style.transition = "opacity .4s", 10);
+  }
+
+  // ─── Candidate drawer
+  function openDrawer(c) {
+    const topSorted = Object.entries(c.scores).sort((a, b) => b[1] - a[1]);
+    const [topId, topPct] = topSorted[0];
+    const topRole = positions.find(p => p.id === topId);
+    const st = statusMap[c.status];
+
+    document.getElementById("drawerHead").innerHTML = `
+      <div class="cand-avatar" style="background:${c.color};width:44px;height:44px;font-size:15px;">${c.avatar}</div>
+      <div>
+        <div style="font-size:17px;font-weight:700;">${c.name}</div>
+        <div style="font-family:var(--body);font-size:13px;color:var(--muted);">${c.degree}</div>
+      </div>
+      <button class="drawer-close" onclick="closeDrawer()">×</button>
+    `;
+
+    document.getElementById("drawerBody").innerHTML = `
+      <div class="score-big">
+        <div>
+          <div class="score-big-num">${topPct}%</div>
+          <div class="score-big-label">Top match</div>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:15px;font-family:var(--font);margin-bottom:2px;">${topRole.icon} ${topRole.name}</div>
+          <div class="score-big-sub">Status: ${st.label}</div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h4>Role fit breakdown</h4>
+        <div class="role-breakdown">
+          ${topSorted.map(([id, pct]) => {
+            const role = positions.find(p => p.id === id);
+            const t = tier(pct);
+            return `
+              <div class="role-break-row">
+                <div class="role-break-name">${role.icon} ${role.name}</div>
+                <div class="role-break-track"><div class="role-break-fill bar-${t}" style="width:${pct}%"></div></div>
+                <div class="role-break-pct" style="color:var(--${t === 'strong' ? 'green' : t === 'good' ? 'accent' : t === 'med' ? 'gold' : 'muted'});">${pct}%</div>
+              </div>`;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h4>AI insight</h4>
+        <div class="insight">${c.insight}</div>
+      </div>
+
+      <div class="detail-section">
+        <h4>Profile</h4>
+        <div class="kv-grid">
+          <div class="k">Email</div><div class="v">${c.email}</div>
+          <div class="k">LinkedIn</div><div class="v">${c.linkedin}</div>
+          <div class="k">Qualification</div><div class="v">${c.degree}</div>
+          <div class="k">Applied</div><div class="v">2 days ago via AI Quiz</div>
+        </div>
+      </div>
+
+      <div class="drawer-actions">
+        <button class="btn-primary">Schedule interview</button>
+        <button class="btn-secondary">Draft outreach</button>
+        <button class="btn-secondary">Move to offer</button>
+      </div>
+    `;
+
+    document.getElementById("drawerBack").classList.add("show");
+    document.getElementById("drawer").classList.add("show");
+  }
+  function closeDrawer() {
+    document.getElementById("drawerBack").classList.remove("show");
+    document.getElementById("drawer").classList.remove("show");
+  }
+
+  // Init
+  renderPosChips("all");
+  renderCandidates();
+</script>
+</body>
+</html>
